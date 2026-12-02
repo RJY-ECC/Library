@@ -115,8 +115,11 @@ const LIBRARY = [
 LIBRARY.sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: "base", numeric: true }));
 
 const FOLDER = "files/";
+/* Bump this number whenever you replace a PDF with a new version of the same
+   filename. It forces browsers to fetch the new file instead of a cached copy. */
+const VERSION = "2";
 const $ = id => document.getElementById(id);
-const path = f => FOLDER + encodeURIComponent(f);
+const path = f => FOLDER + encodeURIComponent(f) + "?v=" + VERSION;
 
 function show(i, updateHash = true) {
   const item = LIBRARY[i];
