@@ -111,6 +111,7 @@ const LIBRARY = [
   { title: "All Nerve Innervation", file: "All_Nerve_Innervation.pdf" },
   { title: "Knee", file: "knee.pdf" },
   { title: "Massage", file: "massage.pdf" },
+  { title: "Muscle Practical LE Study Guide", file: "Muscle_Practical_LE_Study_Guide.html", note: "Interactive study tool" },
   { title: "Practical OINA (51 Muscles)", file: "Practical_OINA_51_Muscles.pdf", note: "Made by Jeremy" }
 ];
 
@@ -121,12 +122,16 @@ const FOLDER = "files/";
    filename. It forces browsers to fetch the new file instead of a cached copy. */
 const VERSION = "2";
 const $ = id => document.getElementById(id);
+let invertOn = false;
 const path = f => FOLDER + encodeURIComponent(f) + "?v=" + VERSION;
 
 function show(i, updateHash = true) {
   const item = LIBRARY[i];
   if (!item) return;
   const src = path(item.file);
+  const isPdf = /\.pdf$/i.test(item.file);
+  $("invert").hidden = !isPdf;
+  $("viewer").classList.toggle("inverted", isPdf && invertOn);
   $("viewer").src = src;
   $("viewer").hidden = false;
   $("hint").hidden = true;
@@ -166,11 +171,12 @@ $("theme").onclick = () => { const t = currentTheme() === "dark" ? "light" : "da
 
 /* Invert the PDF page colors (optional) */
 function applyInvert(on) {
-  $("viewer").classList.toggle("inverted", on);
+  invertOn = on;
+  $("viewer").classList.toggle("inverted", on && !$("invert").hidden);
   $("invert").setAttribute("aria-pressed", String(on));
 }
 applyInvert(saved("invert") === "1");
-$("invert").onclick = () => { const on = !$("viewer").classList.contains("inverted"); save("invert", on ? "1" : "0"); applyInvert(on); };
+$("invert").onclick = () => { const on = !invertOn; save("invert", on ? "1" : "0"); applyInvert(on); };
 
 const start = parseInt(location.hash.slice(1), 10);
 if (!isNaN(start)) show(start, false);
