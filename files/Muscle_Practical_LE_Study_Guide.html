@@ -44,6 +44,11 @@ tr.out{animation:out .22s forwards}
 .empty h2{justify-content:center}
 .abbr{font-size:.8rem;color:var(--mute);margin-top:10px}
 .sr{position:absolute;left:-9999px}
+.panel{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 16px;margin-bottom:24px}
+.kl{font-size:.8rem;color:var(--mute);margin:10px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border-radius:999px;padding:6px 12px;font-size:.85rem}
+.chip::before{content:"+ ";color:var(--accent);font-weight:700}
 </style>
 </head>
 <body>
@@ -51,7 +56,7 @@ tr.out{animation:out .22s forwards}
   <div class="bar">
     <div><h1>Muscle Practical LE List</h1><div class="sub">Written by Jeremy</div><div class="sub" id="count"></div></div>
     <div class="ctrl">
-      <button id="undo" disabled>Undo last</button>
+      <button id="knownbtn" aria-expanded="false" aria-controls="kpanel" disabled>Known (0)</button>
       <button id="restore" class="primary" disabled>Restore all</button>
       <button id="theme" aria-label="Toggle dark or light mode">Light/Dark</button>
     </div>
@@ -138,55 +143,55 @@ var S=[
 ];
 var ABBR="Abbreviations: DF = dorsiflexion; PF = plantarflexion; ER/IR = external/internal rotation; MT = metatarsal; MTP = metatarsophalangeal; IP = interphalangeal; OI = obturator internus. Knee rotation refers to the flexed knee.";
 var TOTAL=0;S.forEach(function(s){TOTAL+=s[1].length});
-var known={},undoStack=[]; // known[key]=true when removed
+var known={},showKnown=false; // known[key]=true when removed
 try{var sv=JSON.parse(localStorage.getItem("oina_known")||"{}");if(sv&&typeof sv==="object")known=sv}catch(e){}
 function save(){try{localStorage.setItem("oina_known",JSON.stringify(known))}catch(e){}}
 function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 function render(){
-  var h="",left=0;
+  var h="",left=0,kh="";
   S.forEach(function(s,si){
-    var rows="",hid=0;
+    var rows="",hid=0,kc="";
     s[1].forEach(function(r,ri){
       var k=si+"-"+ri;
-      if(known[k]){hid++;return}
       var c=r.split("|");
+      if(known[k]){hid++;kc+='<button class="chip" data-back="'+k+'" aria-label="Bring back '+esc(c[0])+'">'+esc(c[0])+'</button>';return}
       rows+='<tr id="r'+k+'"><td class="n">'+esc(c[0])+'</td><td>'+esc(c[1])+'</td><td>'+esc(c[2])+'</td><td>'+esc(c[3])+'</td><td>'+esc(c[4])+'</td><td class="b"><button data-k="'+k+'" aria-label="Remove '+esc(c[0])+', I know it">I know it</button></td></tr>';
       left++;
     });
-    h+='<section><h2>'+esc(s[0])+'<small>'+(s[1].length-hid)+' of '+s[1].length+' left'+(hid?' · <a href="#" data-sec="'+si+'">bring back '+hid+'</a>':'')+'</small></h2>';
+    h+='<section><h2>'+esc(s[0])+'<small>'+(s[1].length-hid)+' of '+s[1].length+' left'+(hid?' · '+hid+' known':'')+'</small></h2>';
     if(rows){h+='<div class="wrap"><table><thead><tr><th>Muscle</th><th>Origin</th><th>Insertion</th><th>Nerve</th><th>Action</th><th><span class="sr">Remove</span></th></tr></thead><tbody>'+rows+'</tbody></table></div>'}
     else h+='<div class="done">All known in this section.</div>';
     if(s[2])h+='<div class="note">'+esc(s[2])+'</div>';
     h+='</section>';
+    if(kc)kh+='<div class="kl">'+esc(s[0])+'</div><div class="chips">'+kc+'</div>';
   });
   h+='<p class="abbr">'+esc(ABBR)+'</p>';
-  if(left===0)h='<div class="empty"><h2>You know all '+TOTAL+' muscles.</h2><p>Press Restore all to start over.</p></div>'+h;
-  document.getElementById("main").innerHTML=h;
   var gone=TOTAL-left;
+  if(gone===0)showKnown=false;
+  if(showKnown&&kh)h='<div class="panel" id="kpanel"><h2>Known muscles<small>Tap a muscle to bring it back to your study list</small></h2>'+kh+'</div>'+h;
+  if(left===0)h='<div class="empty"><h2>You know all '+TOTAL+' muscles.</h2><p>Open Known to bring back the ones you choose, or press Restore all.</p></div>'+h;
+  document.getElementById("main").innerHTML=h;
   document.getElementById("count").textContent=left+" to study · "+gone+" known · "+TOTAL+" total";
   document.getElementById("bar").style.width=(gone/TOTAL*100)+"%";
   document.getElementById("restore").disabled=gone===0;
-  document.getElementById("undo").disabled=undoStack.length===0;
+  var kb=document.getElementById("knownbtn");
+  kb.textContent="Known ("+gone+")";
+  kb.disabled=gone===0;
+  kb.setAttribute("aria-expanded",String(showKnown));
 }
 document.getElementById("main").addEventListener("click",function(e){
   var b=e.target.closest("button[data-k]");
   if(b){
     var k=b.getAttribute("data-k"),tr=document.getElementById("r"+k);
-    known[k]=true;undoStack.push(k);save();
+    known[k]=true;save();
     if(tr){tr.classList.add("out");setTimeout(render,200)}else render();
     return;
   }
-  var a=e.target.closest("a[data-sec]");
-  if(a){
-    e.preventDefault();
-    var si=a.getAttribute("data-sec");
-    Object.keys(known).forEach(function(k){if(k.split("-")[0]===si)delete known[k]});
-    undoStack=undoStack.filter(function(k){return k.split("-")[0]!==si});
-    save();render();
-  }
+  var back=e.target.closest("button[data-back]");
+  if(back){delete known[back.getAttribute("data-back")];save();render()}
 });
-document.getElementById("undo").onclick=function(){var k=undoStack.pop();if(k){delete known[k];save();render()}};
-document.getElementById("restore").onclick=function(){known={};undoStack=[];save();render()};
+document.getElementById("knownbtn").onclick=function(){showKnown=!showKnown;render();if(showKnown)window.scrollTo({top:0})};
+document.getElementById("restore").onclick=function(){known={};showKnown=false;save();render()};
 document.getElementById("theme").onclick=function(){
   var r=document.documentElement,dark=r.getAttribute("data-theme")?r.getAttribute("data-theme")==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
   r.setAttribute("data-theme",dark?"light":"dark");
