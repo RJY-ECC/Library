@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Muscle Practical LE List</title>
+<style>
+:root{--bg:#f6f7f5;--surface:#fff;--ink:#1c2326;--mute:#5d6a6f;--line:#d9dfdc;--accent:#0f5f63;--accent-ink:#fff;--note:#e7f0ee;--ok:#2d7a4b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121819;--surface:#1a2224;--ink:#e6ecea;--mute:#9aa8a8;--line:#2c383a;--accent:#5cc0c0;--accent-ink:#0b1415;--note:#1d2d2e;--ok:#6fcf93}}
+:root[data-theme="dark"]{--bg:#121819;--surface:#1a2224;--ink:#e6ecea;--mute:#9aa8a8;--line:#2c383a;--accent:#5cc0c0;--accent-ink:#0b1415;--note:#1d2d2e;--ok:#6fcf93}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.bar{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+h1{font:700 1.25rem/1.2 Georgia,"Times New Roman",serif;margin:0}
+.sub{color:var(--mute);font-size:.85rem}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-size:.9rem;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 12px}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.prog{height:6px;background:var(--line);border-radius:3px;margin-top:10px;overflow:hidden;max-width:1100px;margin-left:auto;margin-right:auto}
+.prog i{display:block;height:100%;background:var(--ok);width:0;transition:width .25s}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{margin-bottom:28px}
+h2{font:700 1.1rem/1.3 Georgia,serif;margin:0 0 8px;display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 small{font:400 .8rem system-ui,sans-serif;color:var(--mute)}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:.9rem}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mute);font-size:.8rem;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.n{font-weight:600;min-width:130px}
+td.b{width:1%;white-space:nowrap}
+tr.out{animation:out .22s forwards}
+@keyframes out{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){tr.out{animation:none}.prog i{transition:none}}
+.note{background:var(--note);border-radius:8px;padding:8px 12px;margin-top:8px;font-size:.85rem}
+.done{color:var(--ok);font-size:.9rem;padding:8px 2px}
+.empty{text-align:center;padding:40px 16px;border:1px dashed var(--line);border-radius:12px}
+.empty h2{justify-content:center}
+.abbr{font-size:.8rem;color:var(--mute);margin-top:10px}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div><h1>Muscle Practical LE List</h1><div class="sub">Written by Jeremy</div><div class="sub" id="count"></div></div>
+    <div class="ctrl">
+      <button id="undo" disabled>Undo last</button>
+      <button id="restore" class="primary" disabled>Restore all</button>
+      <button id="theme" aria-label="Toggle dark or light mode">Light/Dark</button>
+    </div>
+  </div>
+  <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+</header>
+<main id="main"></main>
+<script>
+// Data from the PDF. Each row: Muscle|Origin|Insertion|Nerve|Action
+var S=[
+["Iliopsoas and gluteal muscles",[
+"Psoas major|T12–L5 vertebral bodies/discs; L1–L5 transverse processes|Lesser trochanter|Lumbar anterior rami|Hip flexion",
+"Psoas minor|T12–L1 bodies and disc|Iliopubic eminence; pectineal line|Lumbar anterior ramus|Weak trunk flexion",
+"Iliacus|Iliac fossa|Lesser trochanter via iliopsoas tendon|Femoral|Hip flexion",
+"Gluteus maximus|Posterior ilium, sacrum, coccyx|IT band; gluteal tuberosity|Inferior gluteal|Hip extension, ER",
+"Gluteus medius|External ilium between anterior/posterior gluteal lines|Lateral greater trochanter|Superior gluteal|Hip abduction; assists IR; pelvic stability",
+"Tensor fasciae latae|ASIS, anterior iliac crest|IT band to lateral tibia|Superior gluteal|Hip flexion, abduction, IR"],
+"Superior gluteal = medius and TFL. Inferior gluteal = maximus. Psoas minor does not cross the hip."],
+["Medial thigh — adductors",[
+"Adductor longus|Body of pubis|Middle linea aspera|Obturator|Hip adduction; assists flexion",
+"Adductor magnus|Inferior pubic/ischial rami; ischial tuberosity|Linea aspera; adductor tubercle|Obturator (adductor); sciatic tibial division (hamstring)|Adduction; adductor part assists flexion, hamstring part extension",
+"Gracilis|Body and inferior ramus of pubis|Medial proximal tibia (pes anserinus)|Obturator|Hip adduction; knee flexion, IR",
+"Pectineus|Superior pubic ramus|Pectineal line of femur|Femoral (usually)|Hip adduction, flexion"],""],
+["Deep hip rotators — PGOGOQ (removable layers)",[
+"Piriformis|Anterior sacrum|Superior border greater trochanter|Nerve to piriformis|Hip ER; abducts flexed hip",
+"Gemellus superior|Ischial spine|Medial greater trochanter via OI tendon|Nerve to obturator internus|Hip ER; abducts flexed hip",
+"Obturator internus|Internal obturator membrane and surrounding bone|Medial greater trochanter|Nerve to obturator internus|Hip ER; abducts flexed hip",
+"Gemellus inferior|Ischial tuberosity|Medial greater trochanter via OI tendon|Nerve to quadratus femoris|Hip ER; abducts flexed hip",
+"Quadratus femoris|Ischial tuberosity|Quadrate tubercle of intertrochanteric crest|Nerve to quadratus femoris|Hip ER, adduction"],
+"PGOGOQ excluding obturator externus. Superior gemellus = spine; inferior gemellus and quadratus femoris = tuberosity."],
+["Anterior thigh — quadriceps and sartorius",[
+"Rectus femoris|AIIS; superior acetabular rim|Tibial tuberosity via patella and patellar ligament|Femoral|Knee extension; hip flexion",
+"Vastus lateralis|Greater trochanter; lateral linea aspera|Same quadriceps insertion|Femoral|Knee extension",
+"Vastus medialis|Intertrochanteric line; medial linea aspera|Same quadriceps insertion|Femoral|Knee extension",
+"Vastus intermedius|Anterior/lateral femoral shaft|Same quadriceps insertion|Femoral|Knee extension",
+"Sartorius|ASIS|Medial proximal tibia (pes anserinus)|Femoral|Hip flexion, abduction, ER; knee flexion, IR"],""],
+["Posterior thigh — hamstrings",[
+"Biceps femoris (long)|Ischial tuberosity|Head of fibula|Sciatic, tibial division|Hip extension; knee flexion, ER",
+"Biceps femoris (short)|Linea aspera; lateral supracondylar line|Head of fibula|Sciatic, common fibular division|Knee flexion, ER",
+"Semitendinosus|Ischial tuberosity|Pes anserinus|Sciatic, tibial division|Hip extension; knee flexion, IR",
+"Semimembranosus|Ischial tuberosity|Posterior medial tibial condyle|Sciatic, tibial division|Hip extension; knee flexion, IR"],
+"Pes anserinus = SGT: sartorius, gracilis, semitendinosus."],
+["Anterior lower leg",[
+"Tibialis anterior|Lateral tibial condyle; upper lateral tibia; interosseous membrane|Medial cuneiform; base 1st MT|Deep fibular|DF, inversion",
+"Extensor hallucis longus|Anterior fibula; interosseous membrane|Distal phalanx great toe|Deep fibular|Great toe extension; DF",
+"Extensor digitorum longus|Lateral tibial condyle; anterior fibula; interosseous membrane|Middle/distal phalanges 2–5|Deep fibular|Toe extension 2–5; DF"],""],
+["Lateral lower leg",[
+"Fibularis longus|Head and upper lateral fibula|Base 1st MT; medial cuneiform|Superficial fibular|Eversion, PF",
+"Fibularis brevis|Lower lateral fibula|Base 5th MT|Superficial fibular|Eversion, PF"],""],
+["Superficial posterior lower leg",[
+"Gastrocnemius|Medial and lateral femoral condyles|Calcaneus via Achilles tendon|Tibial|PF; knee flexion",
+"Soleus|Posterior proximal fibula; soleal line of tibia|Calcaneus via Achilles tendon|Tibial|PF",
+"Plantaris|Lateral supracondylar line of femur|Posterior calcaneus|Tibial|Weak PF and knee flexion"],""],
+["Deep posterior lower leg (removable layers)",[
+"Tibialis posterior|Posterior tibia/fibula; interosseous membrane|Navicular, cuneiforms, other midfoot bones|Tibial|PF, inversion; arch support",
+"Flexor digitorum longus|Posterior tibia|Distal phalanges 2–5|Tibial|Toe flexion 2–5; PF",
+"Flexor hallucis longus|Posterior fibula; interosseous membrane|Distal phalanx great toe|Tibial|Great toe flexion; PF",
+"Popliteus|Lateral femoral condyle; lateral meniscus|Posterior proximal tibia|Tibial|Unlocks knee; assists flexion"],
+"Tibialis IN, fibularis OUT; anterior UP, posterior DOWN (popliteus exception). Tom, Dick and Harry = TP, FDL, FHL."],
+["Dorsum of foot",[
+"Extensor digitorum brevis|Superolateral calcaneus|Extensor tendons 2–4|Deep fibular|Extends toes 2–4",
+"Extensor hallucis brevis|Superolateral calcaneus|Base proximal phalanx great toe|Deep fibular|Extends great toe"],""],
+["Plantar layer 1 — AFA",[
+"Abductor hallucis|Medial calcaneal tubercle|Medial base proximal phalanx great toe|Medial plantar|Abducts and flexes great toe",
+"Flexor digitorum brevis|Medial calcaneal tubercle|Middle phalanges 2–5|Medial plantar|Flexes PIP 2–5",
+"Abductor digiti minimi|Calcaneal tubercles|Lateral base proximal phalanx 5th toe|Lateral plantar|Abducts and flexes 5th toe"],""],
+["Plantar layer 2",[
+"Lumbricals (4)|FDL tendons|Medial extensor expansions 2–5|1st medial plantar; 2–4 lateral plantar|Flex MTP; extend IP"],""],
+["Plantar layer 3",[
+"Flexor hallucis brevis|Cuboid and lateral cuneiform|Both sides of base proximal phalanx great toe|Medial plantar|Flexes great toe at MTP",
+"Flexor digiti minimi brevis|Base 5th MT|Base proximal phalanx 5th toe|Lateral plantar|Flexes 5th MTP"],""],
+["Plantar layer 4",[
+"Dorsal interossei (4)|Adjacent sides MT 1–5|Proximal phalanges/extensor expansions 2–4|Lateral plantar|Abduct toes; flex MTP, extend IP"],
+"LAFF = 1st lumbrical, abductor hallucis, flexor hallucis brevis, flexor digitorum brevis (medial plantar). DAB = dorsal abduct relative to 2nd toe."],
+["Abdominal wall and posterior trunk",[
+"External oblique|External surfaces ribs 5–12|Linea alba, pubic tubercle, anterior iliac crest|Thoracoabdominal/subcostal|Trunk flexion; opposite-side rotation; same-side lateral flexion",
+"Internal oblique|Thoracolumbar fascia, iliac crest, inguinal ligament|Ribs 10–12, linea alba, pubis|Thoracoabdominal; subcostal; iliohypogastric/ilioinguinal|Trunk flexion; same-side rotation and lateral flexion",
+"Rectus abdominis|Pubic crest and symphysis|Xiphoid; costal cartilages 5–7|Thoracoabdominal|Trunk flexion; compresses abdomen"],""],
+["Breathing muscles",[
+"External intercostals|Inferior border rib above|Superior border rib below|Intercostal|Elevate ribs; inspiration",
+"Internal intercostals|Inferior border rib above|Superior border rib below|Intercostal|Primarily depress ribs in forced expiration; interchondral part elevates",
+"Serratus posterior inferior|Spinous processes T11–L2|Ribs 9–12|Intercostal|Traditionally depresses ribs"],
+"External oblique = opposite rotation; internal oblique = same-side rotation. Serratus posterior actions are traditional teaching descriptions; proprioception may also be important."]
+];
+var ABBR="Abbreviations: DF = dorsiflexion; PF = plantarflexion; ER/IR = external/internal rotation; MT = metatarsal; MTP = metatarsophalangeal; IP = interphalangeal; OI = obturator internus. Knee rotation refers to the flexed knee.";
+var TOTAL=0;S.forEach(function(s){TOTAL+=s[1].length});
+var known={},undoStack=[]; // known[key]=true when removed
+try{var sv=JSON.parse(localStorage.getItem("oina_known")||"{}");if(sv&&typeof sv==="object")known=sv}catch(e){}
+function save(){try{localStorage.setItem("oina_known",JSON.stringify(known))}catch(e){}}
+function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function render(){
+  var h="",left=0;
+  S.forEach(function(s,si){
+    var rows="",hid=0;
+    s[1].forEach(function(r,ri){
+      var k=si+"-"+ri;
+      if(known[k]){hid++;return}
+      var c=r.split("|");
+      rows+='<tr id="r'+k+'"><td class="n">'+esc(c[0])+'</td><td>'+esc(c[1])+'</td><td>'+esc(c[2])+'</td><td>'+esc(c[3])+'</td><td>'+esc(c[4])+'</td><td class="b"><button data-k="'+k+'" aria-label="Remove '+esc(c[0])+', I know it">I know it</button></td></tr>';
+      left++;
+    });
+    h+='<section><h2>'+esc(s[0])+'<small>'+(s[1].length-hid)+' of '+s[1].length+' left'+(hid?' · <a href="#" data-sec="'+si+'">bring back '+hid+'</a>':'')+'</small></h2>';
+    if(rows){h+='<div class="wrap"><table><thead><tr><th>Muscle</th><th>Origin</th><th>Insertion</th><th>Nerve</th><th>Action</th><th><span class="sr">Remove</span></th></tr></thead><tbody>'+rows+'</tbody></table></div>'}
+    else h+='<div class="done">All known in this section.</div>';
+    if(s[2])h+='<div class="note">'+esc(s[2])+'</div>';
+    h+='</section>';
+  });
+  h+='<p class="abbr">'+esc(ABBR)+'</p>';
+  if(left===0)h='<div class="empty"><h2>You know all '+TOTAL+' muscles.</h2><p>Press Restore all to start over.</p></div>'+h;
+  document.getElementById("main").innerHTML=h;
+  var gone=TOTAL-left;
+  document.getElementById("count").textContent=left+" to study · "+gone+" known · "+TOTAL+" total";
+  document.getElementById("bar").style.width=(gone/TOTAL*100)+"%";
+  document.getElementById("restore").disabled=gone===0;
+  document.getElementById("undo").disabled=undoStack.length===0;
+}
+document.getElementById("main").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-k]");
+  if(b){
+    var k=b.getAttribute("data-k"),tr=document.getElementById("r"+k);
+    known[k]=true;undoStack.push(k);save();
+    if(tr){tr.classList.add("out");setTimeout(render,200)}else render();
+    return;
+  }
+  var a=e.target.closest("a[data-sec]");
+  if(a){
+    e.preventDefault();
+    var si=a.getAttribute("data-sec");
+    Object.keys(known).forEach(function(k){if(k.split("-")[0]===si)delete known[k]});
+    undoStack=undoStack.filter(function(k){return k.split("-")[0]!==si});
+    save();render();
+  }
+});
+document.getElementById("undo").onclick=function(){var k=undoStack.pop();if(k){delete known[k];save();render()}};
+document.getElementById("restore").onclick=function(){known={};undoStack=[];save();render()};
+document.getElementById("theme").onclick=function(){
+  var r=document.documentElement,dark=r.getAttribute("data-theme")?r.getAttribute("data-theme")==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+  r.setAttribute("data-theme",dark?"light":"dark");
+};
+render();
+</script>
+</body>
+</html>
